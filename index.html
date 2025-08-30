@@ -1,88 +1,845 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vinay Patle- Software Engineer</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Victor Solonka — Terminal Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0f1a;
+    --pane-bg: #0d1b2a;
+    --neon: #66d66b;
+    --accent: #c0933f;
+    --muted: #00ffe1;
+    --font: "JetBrains Mono", monospace;
+  }
+
+  html,body{height:100%;margin:0;background:var(--bg);font-family:var(--font);color:var(--neon);-webkit-font-smoothing:antialiased;}
+  *{box-sizing:border-box}
+
+  /* Container split */
+  #terminal-wrap{display:flex;flex-direction:column;height:100vh;width:100vw;overflow:hidden;}
+
+  #terminal {flex:1;display:flex;gap:0;min-height:0; overflow: hidden;} /* min-height:0 so children can scroll */
+
+  .pane {
+    flex:1;
+    padding:20px;
+    overflow:auto;
+    background:var(--pane-bg);
+    line-height:1.45;
+    font-size:13px;
+    border-right:1px solid rgba(0,255,153,0.06);
+    scrollbar-width: none;   
+    -ms-overflow-style: none
+  }
+
+  .pane::-webkit-scrollbar {
+    width: 0px;              /* Chrome, Safari, Edge */
+    background: transparent;  /* optional: hide the track */
+}
+  .pane:last-child{border-right:none;border-left:1px solid rgba(0,255,153,0.04);}
+
+  /* Left output area */
+  #output { color: var(--neon); white-space:pre-wrap; word-break:break-word; overflow-y: auto; }
+
+  
+  /* Right panel shows ASCII avatar + info in terminal style */
+  #sidebar pre.ascii-avatar{
+    color:var(--neon);
+    margin:0 0 12px 0;
+    font-size:12px;
+    line-height:12px;
+    white-space:pre;
+  }
+  .section-title{color:var(--accent);font-weight:600;margin-top:6px;margin-bottom:6px;display:block;}
+  .dim{color:var(--muted);}
+
+  /* Input bar at bottom */
+  #input-bar {
+    border-top:1px solid rgba(0,255,153,0.06);
+    background:#04090b;
+    padding:12px 18px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .prompt { color: var(--accent); font-weight:600; }
+  .path { color: var(--neon); }
+  #input-container{flex:1;display:flex;align-items:center; gap:6px; }
+  .input-line{min-height:20px; outline:none; white-space:pre-wrap; word-break:break-word;}
+  .cursor {
+    width:8px;height:18px;background:var(--neon);display:inline-block;vertical-align:middle;animation:blink 1s steps(1) infinite;
+    border-radius:2px;
+  }
+  @keyframes blink{50%{opacity:0}}
+
+  /* small helper styles */
+  .hint{ color: rgba(0,255,153,0.6); font-size:12px; margin-top:8px; }
+
+  /* Elastic card */
+  .elastic-card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 280px;
+    height: 160px;
+    transform: translate(-50%,-50%);
+    background: linear-gradient(180deg,#07151a,#08171a);
+    border: 2px solid rgba(0,255,153,0.18);
+    box-shadow: 0 10px 30px rgba(0,255,153,0.06), 0 0 30px rgba(0,255,153,0.06) inset;
+    border-radius:10px;
+    display:none;
+    z-index:40;
+    padding:14px;
+    color:var(--neon);
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    justify-content:center;
+    align-items:center;
+    cursor:grab;
+  }
+  .elastic-card:active{cursor:grabbing}
+  .card-title{font-weight:600;color:var(--accent);font-size:14px}
+  .card-body{font-size:13px;color:var(--neon);text-align:center}
+
+  /* responsive */
+  @media (max-width:720px){
+    #terminal{flex-direction:column}
+    .pane{height:40vh}
+    .elastic-card{width:86%;height:160px}
+  }
+</style>
 </head>
 <body>
-    <div id="main-container">
-        <!-- Left side - 3D Card Section -->
-        <div id="card-section">
-            <div id="card-header">
-                <h1 id="name-title">Vinay Patle</h1>
-                <p id="subtitle">Software Engineer</p>
-            </div>
-            
-            <div id="interactive-card">
-                <div class="card-container">
-                    <div class="card-inner">
-                        <div class="card-front">
-                            <div class="card-content">
-                                <div class="profile-image">
-                                    <div class="image-placeholder">
-                                        <div class="avatar-icon">👤</div>
-                                    </div>
-                                </div>
-                                <div class="card-info">
-                                    <h3>Vinay Patle</h3>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-label">[Interactive 3D Card]</div>
-            </div>
-        </div>
 
-        <!-- Right side - Terminal Section -->
-        <div id="terminal-section">
-            <div id="command-bar">
-                <span class="command-item">help</span>
-                <span class="separator">|</span>
-                <span class="command-item">about</span>
-                <span class="separator">|</span>
-                <span class="command-item">projects</span>
-                <span class="separator">|</span>
-                <span class="command-item">skills</span>
-                <span class="separator">|</span>
-                <span class="command-item">experience</span>
-                <span class="separator">|</span>
-                <span class="command-item">contact</span>
-                <span class="separator">|</span>
-                <span class="command-item">education</span>
-                <span class="separator">|</span>
-                <span class="command-item">certifications</span>
-                <span class="separator">|</span>
-                <span class="command-item">leadership</span>
-                <span class="separator">|</span>
-                <span class="command-item">sudo</span>
-                <span class="separator">|</span>
-                <span class="command-item">clear</span>
-            </div>
+<div id="terminal-wrap">
+  <div id="terminal">
+    <!-- left pane: main terminal output -->
+    <div id="output" class="pane" aria-live="polite" role="log">
+<pre style="margin:0;line-height:1.15;font-size:12px;color:var(--neon); ">
+╔════════════════════════════════════════════════════════════════════════════════════════════╗
+║   <span style="color:var(--accent)">__      __.__        __                                </span>                           ║
+║   <span style="color:var(--accent)">\ \    / /|__| _____/  |_  ___________                 </span>                           ║
+║    <span style="color:var(--accent)">\ \/\/ / |  |/  _ \   __\/  _ \_  __ \                </span>                           ║
+║     <span style="color:var(--accent)">\_/\_/  |  (  <_> )  | (  <_> )  | \/                </span>                           ║
+║             <span style="color:var(--accent)">|__|\____/|__|  \____/|__|                   </span>                           ║
+║                                                                                    ▄       ║
+║     <span style="color:var(--warning)">░▒▓█►  [ SYSTEM IDENTITY VERIFIED ]   ◄█▓▒░</span>                    ║
+║                                                                                    █       ║
+║        ┌────────────────────────────────────────────────────────────┐              ║
+║        │      <span style="color:var(--highlight)">VICTOR  SOLONKA</span>                                     │              ║
+║        │      <span style="color:var(--label)">ACCESS LEVEL:</span>    ██████░░░░░░░░░  61%              │              ║
+║        │      <span style="color:var(--label)">STATUS:</span>          AUTHORIZED               │              ║
+║        └────────────────────────────────────────────────────────────┘              ║
+║                                                                                    ▀       ║
+╚════════════════════════════════════════════════════════════════════════════════════════════╝
+</pre>
 
-            <div id="terminal-output" role="log"></div>
-            
-            <div id="terminal-input-line">
-                <span class="prompt">vinay@portfolio:~$</span>
-                <input type="text" id="terminal-input" autocomplete="off" spellcheck="false" />
-                <span id="cursor">█</span>
-            </div>
-            
-            <div id="timestamp"></div>
-        </div>
+
+<span style="display:block;margin-top:12px">Welcome to Victor Solonka's terminal portfolio — <span style="color:var(--accent)">v4.1</span></span>
+<span class="hint">Type <code>help</code> to see available commands.</span>
     </div>
 
-    <noscript>
-        <div style="color: #39ff14; background: #000; padding: 20px; text-align: center; font-family: monospace;">
-            This portfolio requires JavaScript to run. Please enable JavaScript in your browser.
-        </div>
-    </noscript>
+    <!-- right pane: terminal-native avatar + info -->
+    <div id="sidebar" class="pane" role="complementary" aria-label="profile panel">
+      <!-- terminal style ASCII avatar -->
+      <pre class="ascii-avatar">
+                                   +++**+++*****
+                                 ******************
+                               *******####**********+
+                              *#**####%%%%%#%%######**
+                              #####+==-:::.:-:....::=**
+                             ####+=--::....... ...::-=+
+                             ###*+=-----:.......::---=+
+                             *#**+=======--:::---=====+
+                             *****+++=+++==----========:
+                              *****+++=====---------===*#
+                            #*+****++=++++++++++*##*++=*
+                            #*#**+*+***##%%##**#%%%##*==
+                             +++++++*##*#%##*=-*****=--=
+                             +++*+==-==++====-:--:::.:--
+                              ****+=--::.:-=-...:--::--=
+                                 +*+==---==++++**+++++++
+                                  ******++=+*##*==+###*
+                                  **#####*++++***######
+                                  ***######**++***######
+                                  -+********+++*###=:
+                                *=.=*******#####**= :+
+                             ++**: .+**#******###+. -*++
+                       ++++++++**:   =**#####%%#=   +*+++++++
+                   =++++++++++***-.   -***##%%*:   .*+++++++++++=
+              ==+++++++**++++***=     ..=**#+:     :*++++++++++++++===
+            ++++++++++**********-       ....       -+++++++**+++++++++===
+           *********************-    =*+++*++=     =++++++++++++++++++++++++
+          #*#*******************+:--::+******-..   ++++++++++++++++++++++++*+
+          *###*###***#**********+.    .=***=.   ::-++*+++=-=++***++*****+*****
+          ####*####**#**********+.   . -**=       -+***++=-=++***********###**
+          ##########*************:    -***+:      =*****+***+*******###*####***
+         ############*#**********-    =****:     .+****************###*#####***
+         ############************=   .+****:     :+***************###########**
+         ###############******#***:  :+****:     -***************########*****#
+         ################*****##**=  -****+: .. .+*********##****####**********
+        ##########%#######****##***:.=****+:    -*********#**###########*******
+        ##########%########*#####**=.+****+.   .+********#***######%########***
+       *#####%####%###############*#+******:   -********####***####%##**#####**
+       ##########%%%##############*##*#***+: ..**#*****###########%%###********
+       ##########%%%###############*%###**+:..**##################%%#####***+*#
+       ##########%%%####*##########*#%###**::*#*##*###############%#####**++###
+        ########%%@%####**#########**%%#*#*-*#*##################%%###**+**####*
+          #####%%%@@%######*########*#%###*###*##################%%#######**###*
+             ##%%%@@%%#######################*###################%%%%%%%##*** 
+                %%@@%%%#################%%#######################%%%%########* 
+                     %%%%###############%%%#########*#############%%##***** 
+                           ##########%#######################%%%########### 
 
-    <script src="script.js"></script>
+
+      </pre>
+
+      <span class="section-title">~ identity</span>
+      <div><strong>Victor</strong> <span>Solonka</span></div>
+      <span class="section-title">~ role</span>
+      <div class="dim">Software & AI Engineer | Networking Specialist | IT Support Technician</div>
+
+      <span class="section-title">~ quick</span>
+      <div class="dim">Python • JavaScript • Flutter • AI • Systems • Networking • Support</div>
+
+      <span class="section-title">~ location</span>
+      <div class="dim">Nairobi, Kenya</div>
+
+      <span class="section-title">~ tip</span>
+      <div class="dim">try <code>projects</code>, <code>skills</code>, or <code>about,</code> <code>neo</code></div>
+    </div>
+  </div>
+
+  <!-- input bar -->
+  <div id="input-bar" role="region" aria-label="command input">
+    <div id="input-container">
+      <span class="prompt">guest@victor.portfolio</span><span class="path">:~$</span>&nbsp;
+      <div id="input" class="input-line" contenteditable="true" spellcheck="false" aria-label="command input"></div>
+      <div class="cursor" id="cursor" aria-hidden="true"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================
+   Terminal behavior + commands
+   ========================= */
+
+document.addEventListener('DOMContentLoaded', ()=>{
+
+  const outputEl = document.getElementById('output');
+  const inputEl = document.getElementById('input');
+  const cursorEl = document.getElementById('cursor');
+  const card = document.getElementById('elasticCard');
+
+  // Command history
+  let history = [];
+  let historyIndex = -1;
+
+  // Commands table
+  const cmds = {
+    help:`╭─[ Command Index ]
+│ help           about
+│ projects       skills
+│ experience     contact
+│ education      certifications
+│ leadership     sudo
+│ neo            coffee
+│ ascii          clear
+│ card
+╰────────────────────────────
+`,
+    about: `I’m Victor Solonka, a technology professional with a broad foundation across IT support, network administration, and software development. I design and maintain systems that are stable, secure, and built to scale, whether it’s troubleshooting a complex infrastructure issue or deploying a full-stack solution.
+
+My work bridges the hands-on side of IT with the creative problem-solving of software engineering. From configuring firewalls and managing networks, to writing automation scripts and building custom tools, I thrive where tech meets practicality.
+
+I’m also an AI enthusiast, always exploring how emerging technologies can be integrated into real-world systems, not just for innovation’s sake, but to make technology smarter, leaner, and more human-aware.`,
+    projects: `
+    [ PORTFOLIO.PROJECTS::LIST ]
+├── ETracking
+│   ├── Real-time tracking system for logistics & assets
+│   ├── Features: Location monitoring, user authentication, automated alerts, data visualization
+│   └── Tech: Django, PostgreSQL, REST APIs, JavaScript, Bootstrap
+
+├── django-helpdesk
+│   ├── Full-featured ticketing and IT support system
+│   ├── Features: Ticket assignment, status tracking, email notifications, admin dashboards
+│   └── Tech: Django, DRF, PostgreSQL, HTML/CSS, JavaScript
+
+├── Cloud & Locally Hosted Web Systems
+│   ├── Description: Web applications deployed on cloud and local servers
+│   ├── Cloud Highlights: VPS hosting (AWS, Linode), domain setup, SSL, Gunicorn + Nginx
+│   ├── Local Highlights: Windows/Linux server setup, VPN/SSH configuration, system integration
+│   └── Tech: Django, REST APIs, PostgreSQL/MySQL, Gunicorn, Nginx
+
+├── Portfolio CLI Tools (Frontend)
+│   ├── Description: Simulated terminal interfaces and interactive CLI demos
+│   ├── Features: Command input, dynamic responses, animations
+│   └── Tech: HTML, CSS, JavaScript
+
+├── Cross-Platform Mobile Apps
+│   ├── Description: Mobile apps integrating secure REST APIs
+│   ├── Features: Cross-platform UI, JWT authentication, real-time data sync
+│   └── Tech: Flutter, Dart, Django REST Framework, Hives
+
+└── Data Management & Automation Projects
+    ├── Description: Database-driven projects with automated workflows
+    ├── Features: Schema design, migrations, JSON/REST integration, backup scripts
+    └── Tech: MySQL, Hive, Python, Shell scripting
+`,
+    skills: `> skills
+
+[ SYSTEM.SKILLS::LIST ]
+├── IT Support & Systems
+│   ├── Windows & Linux System Administration
+│   ├── macOS Troubleshooting & User Support
+│   ├── System Diagnostics & Maintenance
+│   ├── VPN / Firewall / SSH Configuration
+│   └── Microsoft 365 Admin & Integration
+
+├── Web Development
+│   ├── Python (Core & Scripting)
+│   ├── Django (REST APIs, ORM, Admin)
+│   ├── HTML / CSS / JavaScript
+│   ├── RESTful API Design (DRF)
+│   └── API Hosting via Gunicorn + Nginx
+
+├── Mobile Development
+│   ├── Flutter (Cross-platform UI)
+│   ├── Dart Programming
+│   └── Secure API Integration with Django
+
+├── Backend & APIs
+│   ├── Auth Systems (JWT, OAuth2)
+│   ├── API Testing (Postman, Curl)
+│   ├── JSON / REST Standards
+│   └── Environment & Config Management
+
+├── Cloud & Deployment
+│   ├── Cloud Computing Concepts
+│   ├── VPS Hosting (EC2, Linode, etc.)
+│   ├── Domain Setup & SSL Certs
+│   └── Gunicorn + Nginx Deployment Workflow
+
+├── Databases & Storage
+│   ├── SQL (PostgreSQL, MySQL)
+│   ├── Hive (Structured Big Data Queries)
+│   ├── Schema Design & Relationships
+│   └── Data Migration & Backup
+
+├── Operating Systems
+│   ├── Linux (Ubuntu, CentOS, CLI Proficiency)
+│   ├── Windows (Client & Server Management)
+│   └── macOS (Desktop Support & Terminal Use)
+
+└── Productivity & Tooling
+    ├── Git & GitHub Version Control
+    ├── Bash / Shell Scripting
+    ├── Terminal Utilities / CLI Tools
+    ├── AI Prompt Engineering (Enthusiast)
+    └── Automation Scripts & Workflows
+[ END OF LIST ]`,
+    experience: `> experience
+
+├── DÜMMEN ORANGE [Olij Kenya Propagation] – Naivasha
+│   ├── Role: IT Site Admin / Software Developer
+│   ├── Duration: 9 months (Current)
+│   ├── Key Contributions:
+│   │   • Delivered Tier 1 & 2 IT support across Windows, macOS, and Linux environments
+│   │   • Designed & maintained LAN infrastructure, including Ubiquiti UAP Wi-Fi systems
+│   │   • Configured switches/routers, managed VLANs, and resolved port/network issues
+│   │   • Deployed and maintained Ubuntu Servers for in-house systems & custom apps
+│   │   • Hosted internal/external web services using Gunicorn + Nginx
+│   │   • Prototyped Flutter-based mobile apps for process tracking and data collection
+│   │   • Designed and integrated RESTful APIs for internal system communication
+│   │   • Built and maintained full-stack applications (Django/Flask + Flutter + PostgreSQL)
+│   │   • Developed internal tools & scripts (Python, Bash) for automation and efficiency
+│   │   • Administered Microsoft 365: user management, Teams, Outlook, OneDrive
+│   │   • Monitored servers: uptime, disk space, patching, backup validation
+│   │   • Implemented firewall rules (UFW, pfSense) and endpoint security controls
+│   │   • Conducted network segmentation, VPN setup, and secure remote access
+│   │   • Performed security hardening: SSH key-based access, patch management, SSL/TLS
+│   │   • Tracked hardware lifecycle, coordinated audits, and managed procurement
+│   │   • Optimized legacy systems through tuning, cleanup, and automated tasks
+│   │   • Documented IT procedures, change logs, recovery plans, and DR strategies
+│   │   • Liaised with vendors for internet, hardware, and cloud-related escalations
+│   └── Status: Active
+
+├── FIDES KENYA
+│   ├── Role: IT Intern
+│   ├── Duration: 4 months
+│   ├── Key Learnings & Contributions:
+│   │   • Assisted with daily IT support: troubleshooting hardware, software, connectivity
+│   │   • Supported network cable routing, printer setups, and OS installations
+│   │   • Gained hands-on experience with server environments and diagnostics
+│   │   • Learned basic firewall configurations and user access permissions
+│   │   • Drafted technical notes and assisted in basic scripting tasks
+│   └── Status: Completed
+
+└── FREELANCE TECH WORK
+    ├── Role: Independent Developer & IT Consultant
+    ├── Duration: Ongoing
+    ├── Key Projects:
+    │   • Designed & deployed Django web apps with RESTful APIs
+    │   • Built Flutter mobile apps integrated with Django backends
+    │   • Delivered full-stack solutions (Frontend: Flutter/HTML/CSS/JS | Backend: Django/Flask | DB: MySQL/PostgreSQL)
+    │   • Developed and documented APIs for third-party integrations (payments, maps, SMS, etc.)
+    │   • Deployed VPS-hosted projects (Gunicorn + Nginx) for clients
+    │   • Configured domains, SSL, SEO, and implemented server hardening
+    │   • Set up firewalls (iptables, UFW) and intrusion prevention for VPS projects
+    │   • Delivered system maintenance: virus removal, OS installs, performance tuning
+    │   • Automated repetitive tasks and log handling with Python/Bash scripting
+    │   • Advised SMEs on data security, backup policies, and disaster recovery
+    └── Status: Active / On-Demand
+`,
+    contact: `
+    > contact
+
+----------------------------------------------------
+                      CONTACT INFO
+----------------------------------------------------
+
+  Email   : lelionsolonka81@gmail.com
+  Phone   : +254 701 879 555
+  GitHub  : github.com/LelionS
+  LinkedIn: linkedin.com/in/VSolonka
+
+----------------------------------------------------
+
+`,
+    education: `> education
+
+                ┌───────────────────────────────────┐
+                │          🎓 Education             │
+                └───────────────────────────────────┘
+  ┌─────────────┐
+  │ Diploma in  │
+  │ Information │
+  │ Technology  │
+  └─────────────┘
+        │
+        │ Mount Kenya University (2023 – 2025)
+        │
+        ├── Units:
+        │    • Networking Basics & LAN/WAN Design
+        │    • Database Systems (MySQL, PostgreSQL)
+        │    • Operating Systems (Linux, Windows Server)
+        │    • Software Development Life Cycle (SDLC)
+        │    • IT Support & Troubleshooting
+        │    • System Administration & Virtualization
+        │    • Cybersecurity Fundamentals
+        │    • Cloud Computing Introduction
+        │
+        ├── Key Highlights:
+        │    ✓ Hands-on labs in Cisco Packet Tracer
+        │    ✓ Built SQL-driven mini projects
+        │    ✓ Assisted in IT Helpdesk support simulation
+        │
+─────────●─────────────────────────────────────────────── Timeline ─────────►
+        │
+        ▼
+                ┌───────────────────────────────────┐
+                │        💻 Coding Studies          │
+                └───────────────────────────────────┘
+  ┌───────────────────────────┐
+  │ Zindua Coding Academy     │
+  │ Software Development Track│
+  └───────────────────────────┘
+        │
+        │ (2024 – ~)
+        │
+        ├── Units:
+        │    • Programming Fundamentals (Python, JavaScript)
+        │    • Data Structures & Algorithms
+        │    • Web Development (HTML, CSS, JS, Flask/Django)
+        │    • Mobile App Development (Flutter)
+        │    • API Development (Django REST Framework)
+        │    • Version Control (Git & GitHub)
+        │    • DevOps Basics (Docker, CI/CD)
+        │    • Cloud Deployment (AWS, Heroku)
+        │
+        ├── Key Highlights:
+        │    ✓ Built full-stack applications (frontend + backend)
+        │    ✓ Hands-on Git collaboration & Agile sprints
+        │    ✓ Deployed live projects with CI/CD pipelines
+        │    ✓ Developed REST APIs consumed by mobile apps
+        │
+        ▼
+──────────────────────────────●─────────────────────────────────────────────►
+`,
+    certifications: `
+> ls ~/certifications
+
+[✔] GitHub Foundations
+     → Solid understanding of Git version control, branching, merging, and collaborating on GitHub projects.
+
+[✔] Postman Student Expert
+     → Skills in API testing, creating collections, automation, and API documentation workflows.
+
+[✔] Python for Everybody
+     → Strong Python foundations including data structures, functions, and working with APIs & databases.
+
+[✔] Django REST Basics
+     → Building and securing REST APIs with Django Rest Framework, including authentication and serialization.
+
+[✔] TensorFlow Intro
+     → Core machine learning concepts, building simple ML/DL models, and deploying with TensorFlow.
+
+[✔] Responsive Web Design
+     → Proficiency in modern web design, HTML, CSS, flexbox, grid, and creating mobile-friendly layouts.
+
+[✔] Linux Essentials
+     → Hands-on with Linux commands, shell scripting, system navigation, and process management.
+
+[~] CompTIA A+ (In Progress)
+     → Foundational IT support certification covering hardware, software, troubleshooting, networking, and security.
+
+[✔] SQL & Databases
+     → Introduction to relational databases: writing SQL queries, joins, indexing, and database normalization.
+
+[✔] Networking Fundamentals  
+      Core networking principles: OSI/TCP models, IP addressing, routing, switching, DNS, and troubleshooting.
+
+
+`,
+    leadership: `
+╭─[ Leadership]
+│ • Mentor – helped peers grow technically
+│ • Open-Source Maintainer – managed community projects
+│ • Security Advocate – promoted data protection practices
+│ • Networking Enthusiast – strengthened team & system connectivity
+╰────────────────────────────
+`,
+    sudo: `@[sudo] password for visitor: Access denied.`,
+    neo: `Wake up, Neo. Follow the white rabbit.`,
+    coffee: `☕ Brewing... Done. Enjoy your digital coffee.`,
+    ascii: `
+        ;               ,           
+         ,;                 '.         
+        ;:                   :;        
+       ::                     ::       
+       ::                     ::       
+       ':                     :        
+        :.                    :        
+     ;' ::                   ::  '     
+    .'  ';                   ;'  '.    
+   ::    :;                 ;:    ::   
+   ;      :;.             ,;:     ::   
+   :;      :;:           ,;"      ::   
+   ::.      ':;  ..,.;  ;:'     ,.;:   
+    "'"...   '::,::::: ;:   .;.;""'    
+        '"""....;:::::;,;.;"""         
+    .:::.....'"':::::::'",...;::::;.   
+   ;:' '""'"";.,;:::::;.'""""""  ':;   
+  ::'         ;::;:::;::..         :;  
+ ::         ,;:::::::::::;:..       :: 
+ ;'     ,;;:;::::::::::::::;";..    ':.
+::     ;:"  ::::::"""'::::::  ":     ::
+ :.    ::   ::::::;  :::::::   :     ; 
+  ;    ::   :::::::  :::::::   :    ;  
+   '   ::   ::::::....:::::'  ,:   '   
+    '  ::    :::::::::::::"   ::       
+       ::     ':::::::::"'    ::       
+       ':       """""""'      ::       
+        ::                   ;:        
+        ':;                 ;:"        
+-hrr-     ';              ,;'          
+            "'           '"            
+              '
+     `,
+    clear: '__CLEAR__',
+    card: '__CARD__'
+  };
+
+  // Helpers
+  function appendOutput(text, classes='') {
+    // echo command-like text as a block
+    const pre = document.createElement('pre');
+    pre.style.margin = '8px 0';
+    pre.style.whiteSpace = 'pre-wrap';
+    pre.style.fontSize = '13px';
+    pre.className = classes;
+    pre.textContent = text;
+    outputEl.appendChild(pre);
+   smoothScrollToBottom(outputEl);
+  }
+
+  function echoPromptAndCommand(cmdText) {
+    // show the prompt and the typed command in the left pane (like a real terminal)
+    const line = document.createElement('div');
+    line.style.whiteSpace = 'pre-wrap';
+    line.style.marginTop = '8px';
+    line.innerHTML = `<span style="color:${getComputedStyle(document.documentElement).getPropertyValue('--accent')||'#ffcc00'};font-weight:600">visitor@terminal.victor.dev</span><span style="color:var(--neon)">:~$</span> ${escapeHtml(cmdText)}`;
+    outputEl.appendChild(line);
+   smoothScrollToBottom(outputEl);
+  }
+
+  function escapeHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function runCommand(raw) {
+    const cmd = (raw||'').trim();
+    if(!cmd) return;
+
+    // save history (no duplicates consecutive)
+    if(history[history.length-1] !== cmd) history.push(cmd);
+    historyIndex = history.length;
+
+    // echo the command into left pane
+    echoPromptAndCommand(cmd);
+
+    // handle
+
+    function appendError(message) {
+    const output = document.getElementById('output');
+    const span = document.createElement('span');
+    span.style.color = '#ff4c4c';
+    span.textContent = message;
+    output.appendChild(span);
+    output.appendChild(document.createElement('br'));
+    }
+
+
+    const action = cmds[cmd];
+        if (typeof action === 'undefined') {
+        appendError(`Uh-oh! '${cmd}' isn’t part of the code. Type 'help' to explore the options!`);
+        return;
+        }
+
+
+    if(action === '__CLEAR__'){
+      outputEl.innerHTML = ''; // clear panel
+      return;
+    }
+   if(action === '__CARD__'){
+    appendOutput(`Attempting to load the card 😎`);
+    appendOutput("Press Ctrl+C to cancel at any time\n");
+
+    const steps = [
+        "Collecting card-data...",
+        "Downloading card-0.1.0...",
+        "Downloading card-0.1.0: 2%  |----                              |",
+        "Downloading card-0.1.0: 25% |#########                         |",
+        "Downloading card-0.1.0: 68% |#########################         |",
+        "Installing collected packages: card",
+        "ERROR: Installation failed! Card not found 😅",
+        "Checking if card is still available...",
+        "Hmm… seems the card is missing! 😎",
+        "Redirecting you to my GitHub to explore the full profile 🚀"
+    ];
+
+    let i = 0;
+    let cancelled = false;
+
+    // Listen for Ctrl+C
+    function handleKeyDown(e){
+        if(e.ctrlKey && e.key.toLowerCase() === 'c'){
+            cancelled = true;
+            appendOutput("\nProcess cancelled by user (Ctrl+C) ❌");
+            clearInterval(interval);
+            document.removeEventListener('keydown', handleKeyDown);
+        }
+    }
+    document.addEventListener('keydown', handleKeyDown);
+
+    const interval = setInterval(() => {
+        if(cancelled) return;
+
+        appendOutput(steps[i]);
+        i++;
+        if(i >= steps.length){
+            clearInterval(interval);
+            document.removeEventListener('keydown', handleKeyDown);
+
+            setTimeout(() => {
+                window.location.href = 'https://github.com/LelionS';
+            }, 4000); // 2s delay before redirect
+        }
+    }, 800); // 0.8s per line
+
+    return;
+}
+
+
+
+    appendOutput(action);
+  }
+
+  // Toggle card
+  function toggleCard(show){
+    if(show === undefined) show = (card.style.display === 'none' || card.style.display === '');
+    card.style.display = show ? 'flex' : 'none';
+    card.setAttribute('aria-hidden', !show);
+    if(show){
+      // bring into view
+      card.style.transition = 'transform 0.4s cubic-bezier(.2,.9,.2,1)';
+      card.style.transform = 'translate(-50%,-50%) scale(1)';
+    }
+  }
+
+  // keyboard input handling (contenteditable)
+  inputEl.focus();
+
+  // caret visibility and focus handling
+  setInterval(()=>{ if(document.activeElement === inputEl) cursorEl.style.opacity = 1; else cursorEl.style.opacity = 0.15; }, 500);
+
+  // prevent enter from adding <div> inside contenteditable — we intercept Enter
+  inputEl.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      const text = inputEl.textContent || '';
+      runCommand(text);
+      inputEl.textContent = '';
+      historyIndex = history.length;
+      return;
+    }
+    if(e.key === 'ArrowUp'){
+      e.preventDefault();
+      if(history.length === 0) return;
+      if(historyIndex > 0) historyIndex--;
+      else if(historyIndex === history.length) historyIndex = history.length - 1;
+      inputEl.textContent = history[historyIndex] || '';
+      placeCaretAtEnd(inputEl);
+      return;
+    }
+    if(e.key === 'ArrowDown'){
+      e.preventDefault();
+      if(history.length === 0) return;
+      if(historyIndex < history.length - 1) historyIndex++;
+      else { historyIndex = history.length; inputEl.textContent = ''; }
+      inputEl.textContent = history[historyIndex] || '';
+      placeCaretAtEnd(inputEl);
+      return;
+    }
+  });
+
+  // quick helper to move caret to end
+  function placeCaretAtEnd(el){
+    el.focus();
+    if(typeof window.getSelection !== "undefined" && typeof document.createRange !== "undefined"){
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      range.collapse(false);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+  }
+
+  // Click anywhere on terminal to focus input
+  document.getElementById('terminal-wrap').addEventListener('click', (e)=>{
+    // if user clicks contenteditable itself let it be, else focus
+    if(e.target !== inputEl) placeCaretAtEnd(inputEl);
+  });
+
+  // initialize prompt caret
+  placeCaretAtEnd(inputEl);
+
+  // expose some initial welcome lines
+
+
+  // support programmatic commands (optional)
+  window.vsRun = runCommand;
+
+  /* =========================
+     Elastic card drag (mouse + touch)
+     ========================= */
+
+  // We'll make this mobile + mouse friendly.
+  let dragging = false;
+  let startX=0, startY=0, currentX=0, currentY=0;
+  let cardBaseX = 0, cardBaseY = 0; // not used (we snap back), but kept for extensibility
+
+  function startDrag(x,y){
+    dragging = true;
+    startX = x;
+    startY = y;
+    card.style.transition = 'none';
+  }
+  function onDrag(x,y){
+    if(!dragging) return;
+    currentX = x - startX;
+    currentY = y - startY;
+    // rubber factor
+    const rx = currentX * 0.6;
+    const ry = currentY * 0.6;
+    card.style.transform = `translate(calc(-50% + ${rx}px), calc(-50% + ${ry}px)) rotate(${rx*0.05}deg)`;
+  }
+  function endDrag(){
+    if(!dragging) return;
+    dragging = false;
+    card.style.transition = 'transform 0.6s cubic-bezier(.25,1.5,.5,1)';
+    card.style.transform = 'translate(-50%,-50%) rotate(0)';
+  }
+
+  // Mouse events
+  card.addEventListener('mousedown', (e)=>{
+    e.preventDefault();
+    startDrag(e.clientX, e.clientY);
+  });
+  document.addEventListener('mousemove', (e)=>{
+    onDrag(e.clientX, e.clientY);
+  });
+  document.addEventListener('mouseup', (e)=>{
+    endDrag();
+  });
+
+  // Touch events
+  card.addEventListener('touchstart', (e)=>{
+    const t = e.touches[0];
+    startDrag(t.clientX, t.clientY);
+  }, {passive:false});
+  document.addEventListener('touchmove', (e)=>{
+    const t = e.touches[0];
+    if(t) onDrag(t.clientX, t.clientY);
+  }, {passive:false});
+  document.addEventListener('touchend', (e)=>{
+    endDrag();
+  });
+
+  // allow closing card with 'card' command again or clicking outside
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape'){
+      if(card.style.display !== 'none') toggleCard(false);
+    }
+  });
+
+  // Also let clicking outside the card hide it
+  document.addEventListener('click', (e)=>{
+    if(card.style.display === 'none') return;
+    if(!card.contains(e.target) && e.target !== inputEl){
+      // hide on outside click
+      toggleCard(false);
+    }
+  });
+
+}); // DOMContentLoaded end
+function smoothScrollToBottom(el) {
+  const scrollHeight = el.scrollHeight;
+  const clientHeight = el.clientHeight;
+  if(scrollHeight <= clientHeight) return; // content fits, no scroll needed
+
+  // smooth scroll by small increments
+  let current = el.scrollTop;
+  const target = scrollHeight - clientHeight;
+  const step = 1; // pixels per frame
+  function scrollStep(){
+    if(current < target){
+      current += step;
+      el.scrollTop = current;
+      requestAnimationFrame(scrollStep);
+    } else {
+      el.scrollTop = target; // final alignment
+    }
+  }
+  requestAnimationFrame(scrollStep);
+}
+
+</script>
 </body>
 </html>
